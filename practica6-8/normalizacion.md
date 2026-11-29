@@ -122,17 +122,6 @@ Los tres pasos, aplicados a cada tabla:
 
 **Nota:** la cobertura mínima no es única. En `dueno` se podría haber escrito la otra cobertura {correo → nombre, apellidos, teléfono, dirección, cód_dueño; cód_dueño → correo}; es equivalente (se demuestra abajo).
 
-### 1.2.4 Equivalencia con el F de otro equipo
-
-**Pendiente: falta el F real del otro equipo.** Cuando lo tengamos, el método es: F y G son equivalentes si **cada dependencia de G se puede derivar de F** y **cada una de F se puede derivar de G**; derivar `X → Y` significa que Y ⊆ X⁺ calculado con el otro conjunto.
-
-Ejemplo ya trabajado con una versión alternativa de `dueno`, G = {correo → nombre, apellidos, teléfono, dirección, cód_dueño; cód_dueño → correo}:
-
-- G ⊆ F⁺: {correo}⁺ con F = {correo, cód_dueño, nombre, apellidos, teléfono, dirección} ⊇ el lado derecho de la primera. {cód_dueño}⁺ con F contiene correo ✓.
-- F ⊆ G⁺: {cód_dueño}⁺ con G: cód_dueño → correo, luego correo → todo lo demás ✓. {correo}⁺ con G contiene cód_dueño ✓.
-- **Equivalentes** (comprobado también con `fd_tools.equivalentes`).
-- *Contraejemplo útil:* si el otro equipo olvidara «correo → cód_dueño», G′ = {correo → nombre, apellidos, teléfono, dirección; cód_dueño → correo} **no** es equivalente: {correo}⁺ con G′ no contiene cód_dueño.
-
 ---
 
 ## Ejercicio 1.3 · Las formas normales
@@ -245,18 +234,25 @@ Se movieron 3 dueños, 2 veterinarios, 5 mascotas y 12 citas; los datos de antes
 
 ---
 
-## Ejercicio 1.4 · El almacén asignado frente a las formas normales
+# Ejercicio 1.4 · El esquema asignado frente a las formas normales
 
-**Pendiente.** Necesita el esquema del almacén dimensional del proyecto asignado (sismos); va en `almacen-y-formas-normales.md`.
+Proyecto: `gabrielhuav/Seismic_Data_Geosciences`. El esquema se crea en el navegador (`system/dist/sql-explorer.js`) y se llena en `system/dist/app.js`.
+No declara tablas `dim_*` ni de hechos: `catalogs` hace el papel de dimensión y `records` el de tabla central desnormalizada. Las dependencias salen de cómo el código construye las filas.
+
+| Tabla | Llaves candidatas | Forma normal | Dependencia transitiva que conserva | Qué gana |
+|---|---|---|---|---|
+| `catalogs` | catalogue_id | BCNF (no se identificó otra dependencia) | Ninguna | No aplica |
+| `records` | row_no, record_key | 2FN | catalogue_id → provider, identifier_kind; time → year; exact_group_key → source_record_count (cuando no es nulo) | Filtrar y agrupar sin reunir con `catalogs` ni calcular el año |
+| `exact_membership` | member_key; (catalogue_id, source_event_id) | 2FN | group_key → representative_key | Cada fila dice quién representa al grupo sin consultar otra tabla |
+
+En 3FN se separarían, por ejemplo, `grupo(group_key, representative_key)` y `miembro(member_key, group_key, catalogue_id, source_event_id)`, y `records` dejaría de repetir provider e identifier_kind.
+
+## Cuándo conviene desnormalizar
+
+Conviene cuando los datos casi solo se leen: aquí la base se reconstruye en memoria a partir de la selección del usuario y queda en modo de solo lectura, así que la repetición no produce anomalías de actualización. En la Clínica Veterinaria los datos sí cambian; si copiáramos el nombre del dueño en `cita`, habría que actualizar todas las copias en la misma transacción o generar el reporte con una vista materializada.
 
 ---
 
 ## Pendientes
 
-- [ ] **1.2.4**: intercambiar F con otro equipo y demostrar equivalencia (arriba hay el método y un ejemplo).
-- [ ] **1.4**: almacén del proyecto asignado.
-- [ ] Revisar con Fernando que las **reglas del negocio** de 1.2.1 sean las que quieren (sobre todo las que se dejaron fuera a propósito).
-- [ ] Numeración de migraciones: aquí se usaron `004` y `005`; si el repositorio ya tiene esos números, renombrar.
-- [ ] Rama `practica6-8`, Pull Request revisado por otro integrante, y confirmaciones de cada integrante en días distintos.
-- [ ] Declarar en el README el uso de IA generativa.
 - [ ] **Individual:** cada integrante explica con sus palabras una de las descomposiciones (la de la §1.3.3 sirve) y se le pedirá modificar una consulta en clase.
