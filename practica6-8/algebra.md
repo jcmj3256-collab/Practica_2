@@ -8,7 +8,7 @@ Las consultas SQL se ejecutan sobre **el mismo esquema** del que sale el grupo, 
 
 **Cobertura exigida:** σ y π (3) · ∪ − ∩ (3) · × (1) · reunión natural, theta y externa (3) · γ (2) · ÷ (1) = **13 consultas**.
 
-> Pendiente: la captura de RelaX (árbol + resultado) de cada consulta, en `evidencias/` con el nombre `qNN.png`. No se pudo generar desde aquí; se toma al pegar la expresión en RelaX.
+> Las capturas de RelaX (árbol y resultado) de cada consulta están en `evidencias/`.
 
 ---
 
@@ -24,7 +24,7 @@ Las consultas SQL se ejecutan sobre **el mismo esquema** del que sale el grupo, 
 ```
 sigma especie = 'Perro' (mascota)
 ```
-**Captura de RelaX:** `evidencias/q01.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q01.png`
 
 **SQL equivalente** (`consultas/01-seleccion.sql`):
 ```sql
@@ -66,7 +66,7 @@ SELECT * FROM mascota WHERE especie = 'Perro' ORDER BY codigo_mascota;
 ```
 pi especie, sexo (mascota)
 ```
-**Captura de RelaX:** `evidencias/q02.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q02.png`
 
 **SQL equivalente** (`consultas/02-proyeccion.sql`):
 ```sql
@@ -98,7 +98,7 @@ SELECT DISTINCT especie, sexo FROM mascota ORDER BY especie, sexo;
 ```
 pi nombre, apellidos (sigma es_cirujano = true and num_cirugias > 100 (veterinario))
 ```
-**Captura de RelaX:** `evidencias/q03.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q03.png`
 
 **SQL equivalente** (`consultas/03-seleccion-proyeccion.sql`):
 ```sql
@@ -129,7 +129,7 @@ SELECT DISTINCT nombre, apellidos FROM veterinario WHERE es_cirujano AND num_cir
 ```
 pi codigo_mascota (cita) union pi codigo_mascota (tratamiento)
 ```
-**Captura de RelaX:** `evidencias/q04.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q04.png`
 
 **SQL equivalente** (`consultas/04-union.sql`):
 ```sql
@@ -174,7 +174,7 @@ SELECT codigo_mascota FROM cita UNION SELECT codigo_mascota FROM tratamiento ORD
 ```
 pi codigo_mascota (cita) \ pi codigo_mascota (tratamiento)
 ```
-**Captura de RelaX:** `evidencias/q05.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q05.png`
 
 **SQL equivalente** (`consultas/05-diferencia.sql`):
 ```sql
@@ -208,7 +208,7 @@ SELECT codigo_mascota FROM cita EXCEPT SELECT codigo_mascota FROM tratamiento OR
 ```
 pi codigo_mascota (cita) intersect pi codigo_mascota (tratamiento)
 ```
-**Captura de RelaX:** `evidencias/q06.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q06.png`
 
 **SQL equivalente** (`consultas/06-interseccion.sql`):
 ```sql
@@ -247,7 +247,7 @@ SELECT codigo_mascota FROM cita INTERSECT SELECT codigo_mascota FROM tratamiento
 ```
 pi mascota.nombre, veterinario.nombre (sigma especie = 'Gato' (mascota) cross join sigma es_dermatologo = true (veterinario))
 ```
-**Captura de RelaX:** `evidencias/q07.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q07.png`
 
 **SQL equivalente** (`consultas/07-producto-cartesiano.sql`):
 ```sql
@@ -314,7 +314,7 @@ ORDER BY 1, 2;
 ```
 pi nombre, apellidos, fecha, hora (veterinario natural join cita)
 ```
-**Captura de RelaX:** `evidencias/q08.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q08.png`
 
 **SQL equivalente** (`consultas/08-reunion-natural.sql`):
 ```sql
@@ -370,7 +370,7 @@ ORDER BY 1, 2, 3, 4;
 ```
 pi mascota.nombre, dueno.nombre, dueno.apellidos (mascota join mascota.codigo_dueno = dueno.codigo_dueno dueno)
 ```
-**Captura de RelaX:** `evidencias/q09.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q09.png`
 
 **SQL equivalente** (`consultas/09-reunion-theta.sql`):
 ```sql
@@ -420,7 +420,7 @@ ORDER BY 1, 2, 3;
 ```
 pi codigo_veterinario, nombre, codigo_cita, fecha (veterinario left outer join cita)
 ```
-**Captura de RelaX:** `evidencias/q10.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q10.png`
 
 **SQL equivalente** (`consultas/10-reunion-externa.sql`):
 ```sql
@@ -479,7 +479,7 @@ ORDER BY 1, 3;
 ```
 gamma codigo_veterinario; count(codigo_cita) -> num_citas (cita)
 ```
-**Captura de RelaX:** `evidencias/q11.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q11.png`
 
 **SQL equivalente** (`consultas/11-agrupacion-conteo.sql`):
 ```sql
@@ -524,7 +524,7 @@ FROM cita GROUP BY codigo_veterinario ORDER BY 1;
 ```
 gamma especie; count(codigo_mascota) -> mascotas, avg(edad) -> edad_promedio (mascota)
 ```
-**Captura de RelaX:** `evidencias/q12.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q12.png`
 
 **SQL equivalente** (`consultas/12-agrupacion-promedio.sql`):
 ```sql
@@ -559,7 +559,7 @@ especies = pi especie (mascota)
 atendidas = pi codigo_veterinario, especie (cita natural join mascota)
 atendidas / especies
 ```
-**Captura de RelaX:** `evidencias/q13.png` *(pendiente)*
+**Captura de RelaX:** `evidencias/q13.png`
 
 **SQL equivalente** (`consultas/13-division.sql`):
 ```sql
@@ -585,29 +585,31 @@ ORDER BY 1;
 ---
 
 # Ejercicio 2.3 · El álgebra del proyecto asignado
- 
+
 Consultas de ejemplo que el explorador SQL del sistema ejecuta (`system/dist/sql-panel.js`).
- 
+
 ## A. Filas por catálogo
- 
+
 Resultado ← γ r.catalogue_id, c.label; count(*) → selected_rows, sum(source_record_count) → represented_source_rows (ρ r (records) ⟕ r.catalogue_id = c.catalogue_id ρ c (catalogs))
- 
+
 El SQL además ordena por selected_rows (τ, fuera del álgebra clásica).
 
+![Árbol de la consulta A](evidencias/arbol-asignado-a.png)
 **Trabajo pesado:** γ, que recorre y resume todas las filas de records; catalogs es muy pequeña.
- 
+
 ## B. Estadísticas de magnitud mww
- 
+
 R ← σ mag_type = 'mww' (records)
 Resultado ← γ catalogue_id, mag_type; count(*) → selected_rows, sum(source_record_count) → represented_source_rows, avg(mag) → mean_magnitude, min(mag) → min_magnitude, max(mag) → max_magnitude, count(depth_km) → depths_with_km, avg(depth_km) → mean_depth_km (R)
- 
+
+![Árbol de la consulta B](evidencias/arbol-asignado-b.png)
 **Trabajo pesado:** σ recorre toda la tabla (no hay índice sobre mag_type); γ solo resume las filas que pasan.
- 
+
 ## C. Miembros de los grupos de copias exactas
- 
+
 R ← σ source_record_count > 1 (records)
 J ← R ⋈ m.group_key = R.exact_group_key ∧ m.representative_key = R.record_key ρ m (exact_membership)
 Resultado ← π exact_group_key, record_key, source_record_count, member_key, m.catalogue_id, source_event_id (J)
- 
+
+![Árbol de la consulta C](evidencias/arbol-asignado-c.png)
 **Trabajo pesado:** la reunión, que empareja cada representante con sus miembros.
- 
