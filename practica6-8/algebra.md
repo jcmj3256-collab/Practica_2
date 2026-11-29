@@ -1,4 +1,4 @@
-# Práctica 7 y 8 · Parte 2 — Álgebra relacional (Clínica Veterinaria)
+# Práctica 7 y 8 · — Álgebra relacional (Clínica Veterinaria)
 
 **Datos:** muestra de la base real generada por `relax/exportar-grupo.sql` (esquema `relax_muestra`). Filas por tabla: dueno 23, mascota 20, veterinario 19, cita 26, tratamiento 12.
 **Cómo repetirlo:** `sh ejecutar-consultas.sh` regenera la muestra y el grupo `relax/grupo.txt` y ejecuta las 13 consultas. Los resultados de abajo son los que devolvió PostgreSQL.
