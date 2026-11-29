@@ -56,6 +56,10 @@ WHERE v.codigo_veterinario IN (SELECT codigo_veterinario FROM relax_muestra.cita
         WHERE codigo_veterinario NOT IN (SELECT codigo_veterinario FROM relax_muestra.cita)
         ORDER BY codigo_veterinario LIMIT 3);
 
+-- `activo` (borrado lógico, Práctica 5) no forma parte de la muestra de RelaX.
+ALTER TABLE relax_muestra.mascota DROP COLUMN IF EXISTS activo;
+ALTER TABLE relax_muestra.veterinario DROP COLUMN IF EXISTS activo;
+
 -- Comprobación: integridad referencial y tamaño (si falla, el script se detiene).
 DO $$
 DECLARE n INT; t TEXT;
