@@ -581,3 +581,33 @@ ORDER BY 1;
 (2 rows)
 ```
 **Qué demuestra:** Pregunta con «**todos**»: veterinarios cuyo conjunto de especies atendidas **contiene** al conjunto de todas las especies. En SQL se escribe con doble `NOT EXISTS`; se comprobó que da lo mismo que la definición con diferencia de conjuntos.
+
+---
+
+# Ejercicio 2.3 · El álgebra del proyecto asignado
+ 
+Consultas de ejemplo que el explorador SQL del sistema ejecuta (`system/dist/sql-panel.js`).
+ 
+## A. Filas por catálogo
+ 
+Resultado ← γ r.catalogue_id, c.label; count(*) → selected_rows, sum(source_record_count) → represented_source_rows (ρ r (records) ⟕ r.catalogue_id = c.catalogue_id ρ c (catalogs))
+ 
+El SQL además ordena por selected_rows (τ, fuera del álgebra clásica).
+
+**Trabajo pesado:** γ, que recorre y resume todas las filas de records; catalogs es muy pequeña.
+ 
+## B. Estadísticas de magnitud mww
+ 
+R ← σ mag_type = 'mww' (records)
+Resultado ← γ catalogue_id, mag_type; count(*) → selected_rows, sum(source_record_count) → represented_source_rows, avg(mag) → mean_magnitude, min(mag) → min_magnitude, max(mag) → max_magnitude, count(depth_km) → depths_with_km, avg(depth_km) → mean_depth_km (R)
+ 
+**Trabajo pesado:** σ recorre toda la tabla (no hay índice sobre mag_type); γ solo resume las filas que pasan.
+ 
+## C. Miembros de los grupos de copias exactas
+ 
+R ← σ source_record_count > 1 (records)
+J ← R ⋈ m.group_key = R.exact_group_key ∧ m.representative_key = R.record_key ρ m (exact_membership)
+Resultado ← π exact_group_key, record_key, source_record_count, member_key, m.catalogue_id, source_event_id (J)
+ 
+**Trabajo pesado:** la reunión, que empareja cada representante con sus miembros.
+ 
