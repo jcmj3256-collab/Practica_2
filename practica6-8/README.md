@@ -29,4 +29,5 @@ Generative AI was used to help draft and review the documents and the container 
 ## Clean clone test
 
 | Tested by | Date | Commit | Result |
-|Fernando Garcia Verduzco |2026-11-29|git log -1 --format=%h|Todas las consultas terminaron sin error|
+| --- | --- | --- | --- |
+| Fernando García Verduzco | 2026-11-29 | bacc291 | Todas las consultas terminaron sin errores. |
