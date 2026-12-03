@@ -1,0 +1,1 @@
+SELECT m.codigo_mascota, m.nombre AS mascota, t.codigo_tratamiento, t.descripcion, t.fecha_tratamiento FROM mascota m LEFT JOIN tratamiento t ON m.codigo_mascota = t.codigo_mascota ORDER BY m.codigo_mascota ASC;
