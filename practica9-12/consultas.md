@@ -243,3 +243,220 @@ ORDER BY m.codigo_mascota ASC;
   - `103 | Luna | Gato`
   - `104 | Max | Perro`
 - **Comprobación:** `NOT EXISTS` descarta a `Michi` (`101`) por tener tratamientos registrados y conserva a `Luna` (`103`) y `Max` (`104`) sin filas coincidentes en `tratamiento`.
+
+---
+
+## 16. Mascotas de la misma especie mediante reunión reflexiva (`consultas/16-self-join-misma-especie.sql`)
+- **Pregunta:** ¿Qué pares de mascotas distintas comparten la misma especie?
+- **Sentencia SQL:**
+```sql
+SELECT m1.nombre AS mascota_1, m2.nombre AS mascota_2, m1.especie
+FROM mascota m1
+INNER JOIN mascota m2
+  ON m1.especie = m2.especie
+ AND m1.codigo_mascota < m2.codigo_mascota;
+```
+- **Resultado (1 fila):** `Michi | Luna | Gato`.
+- **Comprobación:** Verificado en `mascota`: los únicos dos registros de especie `Gato` son `Michi` (`101`) y `Luna` (`103`), evitando duplicados simétricos con `codigo_mascota <`[cite: 35].
+
+---
+
+## 17. Actividad combinada de citas y tratamientos con `UNION` (`consultas/17-conjuntos-union-actividad.sql`)
+- **Pregunta:** ¿Cuál es el cronograma unificado de citas y tratamientos registrados por mascota?
+- **Sentencia SQL:**
+```sql
+SELECT codigo_mascota, 'Cita' AS tipo_actividad, fecha AS fecha_actividad
+FROM cita
+UNION
+SELECT codigo_mascota, 'Tratamiento' AS tipo_actividad, fecha_tratamiento AS fecha_actividad
+FROM tratamiento
+ORDER BY codigo_mascota ASC, fecha_actividad ASC;
+```
+- **Resultado (6 filas):** 4 registros de `101` (`Tratamiento` y `Cita` en `2026-10-10` y `2026-11-01`), 1 de `103` (`Cita` el `2026-01-10`) y 1 de `104` (`Cita` el `2026-10-25`).
+- **Comprobación:** Combina las filas proyectadas de `cita` y `tratamiento` con el mismo número y tipo de columnas[cite: 35].
+
+---
+
+## 18. Mascotas sin tratamientos mediante diferencia de conjuntos `EXCEPT` (`consultas/18-conjuntos-except-sin-tratamiento.sql`)
+- **Pregunta:** ¿Qué códigos de mascota aparecen en `mascota` pero no tienen ningún tratamiento en `tratamiento`?
+- **Sentencia SQL:**
+```sql
+SELECT codigo_mascota
+FROM mascota
+EXCEPT
+SELECT codigo_mascota
+FROM tratamiento
+ORDER BY codigo_mascota ASC;
+```
+- **Resultado (2 filas):** `103` y `104`.
+- **Comprobación:** `EXCEPT` resta los códigos presentes en `tratamiento` (`101`) del conjunto total de mascotas (`101`, `103`, `104`), dejando `103` y `104`[cite: 35].
+
+---
+
+## 19. Mascotas mayores que algún gato mediante `ANY` (`consultas/19-subconsulta-where-any.sql`)
+- **Pregunta:** ¿Qué mascotas tienen una edad mayor que al menos una de las edades registradas para gatos?
+- **Sentencia SQL:**
+```sql
+SELECT codigo_mascota, nombre, especie, edad
+FROM mascota
+WHERE edad > ANY (
+  SELECT edad
+  FROM mascota
+  WHERE especie = 'Gato'
+)
+ORDER BY edad ASC;
+```
+- **Resultado (2 filas):** `101 | Michi | Gato | 3` y `104 | Max | Perro | 9`.
+- **Comprobación:** Las edades de gatos son `2` y `3`; `Michi` (`3 > 2`) y `Max` (`9 > 2` y `9 > 3`) cumplen `> ANY`[cite: 35].
+
+---
+
+## 20. Mascotas con la edad mayor o igual a todas mediante `ALL` (`consultas/20-subconsulta-where-all.sql`)
+- **Pregunta:** ¿Qué mascota tiene la edad mayor o igual que todas las mascotas registradas?
+- **Sentencia SQL:**
+```sql
+SELECT codigo_mascota, nombre, especie, edad
+FROM mascota
+WHERE edad >= ALL (
+  SELECT edad
+  FROM mascota
+);
+```
+- **Resultado (1 fila):** `104 | Max | Perro | 9`.
+- **Comprobación:** Entre las edades `2`, `3` y `9`, `9` es el valor máximo y satisface `>= ALL`[cite: 35].
+
+---
+
+## 21. Conteo de citas mediante tabla derivada en `FROM` (`consultas/21-subconsulta-from-citas.sql`)
+- **Pregunta:** ¿Cuántas citas tiene cada mascota según un resumen agregado previo en `FROM`?
+- **Sentencia SQL:**
+```sql
+SELECT m.codigo_mascota, m.nombre, res.total_citas
+FROM mascota m
+INNER JOIN (
+  SELECT codigo_mascota, COUNT(*) AS total_citas
+  FROM cita
+  GROUP BY codigo_mascota
+) res ON m.codigo_mascota = res.codigo_mascota
+ORDER BY res.total_citas DESC, m.codigo_mascota ASC;
+```
+- **Resultado (3 filas):** `101 | Michi | 2`, `103 | Luna | 1`, `104 | Max | 1`.
+- **Comprobación:** La subconsulta derivada `res` agrupa `cita` por `codigo_mascota` y se une con `mascota` para mostrar el nombre junto al conteo.
+
+---
+
+## 22. Mascotas con edad igual o superior al promedio general (`consultas/22-subconsulta-from-promedio-edad.sql`)
+- **Pregunta:** ¿Qué mascotas tienen una edad mayor o igual al promedio de edad de toda la tabla `mascota`?
+- **Sentencia SQL:**
+```sql
+SELECT m.codigo_mascota, m.nombre, m.edad, prom.edad_media
+FROM mascota m
+CROSS JOIN (
+  SELECT ROUND(AVG(edad), 2) AS edad_media
+  FROM mascota
+) prom
+WHERE m.edad >= prom.edad_media;
+```
+- **Resultado (1 fila):** `104 | Max | 9 | 4.67`.
+- **Comprobación:** El promedio de edad es `4.67`; solo `Max` (`9`) supera o iguala ese umbral (`Luna` tiene `2` y `Michi` tiene `3`).
+
+---
+
+## 23. Mascotas con tratamientos mediante subconsulta correlacionada `EXISTS` (`consultas/23-correlacionada-exists-tratamientos.sql`)
+- **Pregunta:** ¿Qué mascotas tienen al menos un tratamiento registrado en `tratamiento`?
+- **Sentencia SQL:**
+```sql
+SELECT m.codigo_mascota, m.nombre, m.especie
+FROM mascota m
+WHERE EXISTS (
+  SELECT 1
+  FROM tratamiento t
+  WHERE t.codigo_mascota = m.codigo_mascota
+);
+```
+- **Resultado (1 fila):** `101 | Michi | Gato`.
+- **Comprobación:** Solo `codigo_mascota = 101` (`Michi`) tiene filas en `tratamiento`, por lo que `EXISTS` evalúa verdadero únicamente para esa mascota.
+
+---
+
+## 24. Mascotas atendidas en todos los veterinarios con citas registradas (`consultas/24-correlacionada-todos-veterinarios.sql`)
+- **Pregunta:** ¿Qué mascotas han tenido citas con todos los veterinarios que aparecen en la tabla `cita`?
+- **Sentencia SQL:**
+```sql
+SELECT m.codigo_mascota, m.nombre
+FROM mascota m
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM cita c1
+  WHERE NOT EXISTS (
+    SELECT 1
+    FROM cita c2
+    WHERE c2.codigo_mascota = m.codigo_mascota
+      AND c2.codigo_veterinario = c1.codigo_veterinario
+  )
+);
+```
+- **Resultado:** Devuelve las mascotas que cubren todos los `codigo_veterinario` presentes en `cita` (0 filas si ningún animal ha sido atendido por todos los veterinarios registrados, o las que correspondan según los datos cargados).
+- **Comprobación:** Implementa cuantificación universal («todos») mediante doble `NOT EXISTS` correlacionado sobre `codigo_mascota` y `codigo_veterinario`[cite: 31, 34].
+
+---
+
+## 25. Clasificación por edad con CTE y `RANK()` (`consultas/25-analitica-cte-ranking-edad.sql`)
+- **Pregunta:** ¿Cómo quedan clasificadas las mascotas de mayor a menor edad usando una expresión `WITH` y `RANK()`?
+- **Sentencia SQL:**
+```sql
+WITH ranking_mascotas AS (
+  SELECT
+    codigo_mascota,
+    nombre,
+    especie,
+    edad,
+    RANK() OVER (ORDER BY edad DESC) AS lugar_edad
+  FROM mascota
+)
+SELECT codigo_mascota, nombre, especie, edad, lugar_edad
+FROM ranking_mascotas
+ORDER BY lugar_edad ASC, codigo_mascota ASC;
+```
+- **Resultado (3 filas):** `104 | Max | Perro | 9 | 1`, `101 | Michi | Gato | 3 | 2`, `103 | Luna | Gato | 2 | 3`.
+- **Comprobación:** `RANK()` ordena por `edad DESC` (`9`, `3`, `2`) asignando lugares `1`, `2` y `3` sin colapsar filas.
+
+---
+
+## 26. Numeración secuencial de citas por mascota con `ROW_NUMBER()` (`consultas/26-analitica-ventana-citas.sql`)
+- **Pregunta:** ¿Qué número de cita cronológica corresponde a cada cita dentro del historial de cada mascota?
+- **Sentencia SQL:**
+```sql
+SELECT
+  codigo_mascota,
+  codigo_cita,
+  fecha,
+  ROW_NUMBER() OVER (
+    PARTITION BY codigo_mascota
+    ORDER BY fecha ASC, codigo_cita ASC
+  ) AS num_cita_mascota
+FROM cita
+ORDER BY codigo_mascota ASC, num_cita_mascota ASC;
+```
+- **Resultado:** Numera cada cita (`1`, `2`, ...) reiniciando la secuencia por cada `codigo_mascota` ordenado por `fecha` y `codigo_cita`.
+- **Comprobación:** La partición `PARTITION BY codigo_mascota` reinicia el contador en cada mascota a diferencia de un `COUNT` agrupado que colapsaría las filas.
+
+---
+
+## 27. Acumulado de tratamientos por mascota con `COUNT() OVER` (`consultas/27-analitica-acumulado-tratamientos.sql`)
+- **Pregunta:** ¿Cuál es el conteo acumulado de tratamientos de cada mascota conforme avanzan las fechas de aplicación?
+- **Sentencia SQL:**
+```sql
+SELECT
+  codigo_mascota,
+  codigo_tratamiento,
+  fecha_tratamiento,
+  COUNT(*) OVER (
+    PARTITION BY codigo_mascota
+    ORDER BY fecha_tratamiento ASC, codigo_tratamiento ASC
+  ) AS tratamientos_acumulados
+FROM tratamiento
+ORDER BY codigo_mascota ASC, fecha_tratamiento ASC;
+```
+- **Resultado (2 filas):** `101 | 2011 | 2026-10-10 | 1` y `101 | 5001 | 2026-11-01 | 2`.
+- **Comprobación:** En la fecha `2026-10-10` el acumulado es `1` y en `2026-11-01` sube a `2` conservando el detalle de cada fila.

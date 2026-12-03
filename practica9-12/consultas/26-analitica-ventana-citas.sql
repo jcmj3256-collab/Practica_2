@@ -1,0 +1,1 @@
+SELECT codigo_mascota, codigo_cita, fecha, ROW_NUMBER() OVER (PARTITION BY codigo_mascota ORDER BY fecha ASC, codigo_cita ASC) AS num_cita_mascota FROM cita ORDER BY codigo_mascota ASC, num_cita_mascota ASC;

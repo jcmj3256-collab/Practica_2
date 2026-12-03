@@ -1,0 +1,1 @@
+WITH ranking_mascotas AS (SELECT codigo_mascota, nombre, especie, edad, RANK() OVER (ORDER BY edad DESC) AS lugar_edad FROM mascota) SELECT codigo_mascota, nombre, especie, edad, lugar_edad FROM ranking_mascotas ORDER BY lugar_edad ASC, codigo_mascota ASC;
