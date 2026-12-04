@@ -78,7 +78,7 @@
   );
   ```
 - **Comprobación:** Devuelve 0 filas, ya que ningún animal cubre la totalidad de veterinarios distintos en `cita` (consulta 24).
-- **Evidencia TRC:** ![TRC 5](evidencias/trc-05-todos-veterinarios.png)
+- **Evidencia TRC:** ![TRC 5](evidencias/trc-05-todos-veterinarios.png)**
 
 ---
 
