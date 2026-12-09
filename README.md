@@ -1,4 +1,4 @@
-# Practica_2
+# Practicas Bases de datos
 ## Repositorio de Equipo — Bases de Datos (ESCOM - IPN)
 
 ## INTEGRANTES
@@ -77,3 +77,19 @@ Get-Content practica5/sql/pruebas_referenciales.sql -Raw -Encoding UTF8 | docker
 Get-Content practica5/sql/edicion_valores.sql -Raw -Encoding UTF8 | docker exec -i postgres173CV231AGO2026 sh -c 'psql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}" -a'
 Get-Content practica5/sql/integridad_almacen.sql -Raw -Encoding UTF8 | docker exec -i postgres173CV231AGO2026 sh -c 'psql -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}" -a'
 ```
+---
+# Veterinary clinic database · Practices 9-12
+
+[![CI](https://github.com/jcmj3256-collab/Practica_2/actions/workflows/ci.yml/badge.svg)](https://github.com/jcmj3256-collab/Practica_2/actions/workflows/ci.yml)
+
+Rebuild the database from scratch and run every query (needs `psql` and a PostgreSQL server; set `PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`):
+
+```sh
+sh practica9-12/pruebas/construir-bd.sh && sh practica9-12/pruebas/verificar.sh
+```
+
+The same two steps run on every Pull Request in `.github/workflows/ci.yml` (PostgreSQL 17 service).
+
+**Use of generative AI:** we used Claude (Anthropic) to help explain concepts, draft SQL and Markdown, and check results. Every result reported in this repository was produced by running the statements on our own database.
+
+---
