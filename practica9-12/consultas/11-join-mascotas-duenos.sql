@@ -1,0 +1,1 @@
+SELECT m.codigo_mascota, m.nombre AS mascota, m.especie, d.nombre || ' ' || d.apellidos AS dueno, d.telefono FROM mascota m INNER JOIN dueno d ON m.codigo_dueno = d.codigo_dueno ORDER BY d.nombre ASC, m.nombre ASC;

@@ -1,0 +1,1 @@
+SELECT c.codigo_cita, c.fecha, c.hora, m.nombre AS mascota, d.nombre || ' ' || d.apellidos AS dueno, c.diagnostico FROM cita c INNER JOIN mascota m ON c.codigo_mascota = m.codigo_mascota INNER JOIN dueno d ON m.codigo_dueno = d.codigo_dueno ORDER BY c.fecha DESC, c.hora DESC;
