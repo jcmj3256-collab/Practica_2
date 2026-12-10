@@ -63,3 +63,12 @@ FROM impacto_trimestral
 WHERE pos_en_entidad <= 3
 ORDER BY entidad ASC, pos_en_entidad ASC;
 ``` 
+
+## Comparación con el artículo y el tablero del sistema
+Referencia: Villa Vargas, Hurtado Avilés y Climent Hernández (2026), Cuando México tiembla: la historia contada por los datos, AZCATL, 4(6), 28–33.
+
+- Coincidencias: Las dimensiones geográficas y económicas coinciden exactamente con las 32 entidades federativas reportadas por el artículo (INEGI CPV 2020 en dim_zonas y CE 2024 en dim_economia), y la mayor actividad sísmica se concentra en la franja del Pacífico sur (Oaxaca, Guerrero, Chiapas, Michoacán y Jalisco).
+- Diferencias explicadas respecto al catálogo en vivo del SSN y el tablero:
+  1. Corte temporal fijo (2025): El volcado del almacén congela los eventos históricos hasta la extracción de 2025, mientras que el catálogo público del SSN sigue acumulando sismos posteriores.
+  2. Limpieza e imputación en hechos: dim_sismos descarta eventos con magnitud "no calculable" o sin coordenadas válidas, y fact_impacto_sismos_imputed conserva únicamente sismos asociables a una de las 32 entidades federativas con imputación de impacto_economico e indice_zscore (excluyendo epicentros en aguas internacionales).
+  3. Muestra vs. volcado completo: Al ejecutar sobre la muestra verificada de practica4/proyecto-asignado/ en lugar de los volcados completos (69.4 MB en dim_sismos y 56.4 MB en fact_impacto_sismos_imputed), los totales absolutos son menores, pero el orden relativo por entidad y el modelo analítico se mantienen.
