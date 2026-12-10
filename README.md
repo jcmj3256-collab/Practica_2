@@ -14,6 +14,17 @@
 * **Proyecto propio:** Sistema de Gestión Clínico Veterinario (*Clínica Veterinaria* — PostgreSQL 17)
 * **Proyecto asignado:** Sistema de Visualización de Datos Sísmicos de México (*Sismos* — Data Warehouse SSN / INEGI)
 
+# Veterinary Clinic Database — Practices 9, 10, 11 & 12
+
+![Database CI](https://github.com/jcmj3256-collab/Practica_2/actions/workflows/ci.yml/badge.svg)
+
+## Quick Start (One Command)
+
+Run the full database build from scratch (schema, versioned migrations, views, indexes, triggers, procedures, permissions), all Part 3 SQL queries, and all Part 4 automated tests with a single command:
+
+```sh
+docker compose up --abort-on-container-exit --exit-code-from runner
+```
 ## Índice General del Repositorio
 
 ### Práctica 2: "Modelo Entidad-Relación Extendido: proyecto propio y proyecto asignado"
