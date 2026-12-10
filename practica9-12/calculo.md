@@ -1,111 +1,188 @@
-# Cálculo Relacional — Clínica Veterinaria
+# Cálculo relacional — Práctica 9 (proyecto propio: Clínica Veterinaria)
 
-## Ejercicio 1.1: Consultas en Cálculo de Tuplas (TRC)
+Se usa el grupo de RelaX generado por `practica6-8/relax/exportar-grupo.sh` (pestaña TRC). RelaX no acepta ∀: se escribe como `not exists … not …`. Cada variable queda atada a su relación (`dueno(d)`, `mascota(m)`, …). Los resultados y las comprobaciones corresponden a la base completa en PostgreSQL; las capturas, al grupo de muestra, por eso el número de filas es menor.
 
-### 1. Mascotas de especie Gato
-- **Pregunta:** ¿Cuáles son el código y nombre de las mascotas cuya especie es `'Gato'`?
-- **Cálculo de tuplas:**
-  $$\{ m.\text{codigo\_mascota}, m.\text{nombre} \mid \text{mascota}(m) \land m.\text{especie} = \text{'Gato'} \}$$
-- **SQL equivalente:**
-  ```sql
-  SELECT codigo_mascota, nombre
-  FROM mascota
-  WHERE especie = 'Gato';
-  ```
-- **Comprobación:** Devuelve las 2 filas esperadas (`101 | Michi` y `103 | Luna`).
-- **Evidencia TRC:** ![TRC 1](evidencias/trc-01-mascotas-gato.png)**
+## Ejercicio 1.1 · Cinco consultas en cálculo de tuplas
 
-### 2. Mascotas con dueño registrado (`EXISTS`)
-- **Pregunta:** ¿Qué mascotas tienen un dueño asociado en la relación `dueno`?
-- **Cálculo de tuplas:**
-  $$\{ m.\text{codigo\_mascota}, m.\text{nombre} \mid \text{mascota}(m) \land \exists d \, (\text{dueno}(d) \land d.\text{codigo\_dueno} = m.\text{codigo\_dueno}) \}$$
-- **SQL equivalente:**
-  ```sql
-  SELECT m.codigo_mascota, m.nombre
-  FROM mascota m
-  WHERE EXISTS (
-    SELECT 1 FROM dueno d WHERE d.codigo_dueno = m.codigo_dueno
-  );
-  ```
-- **Comprobación:** Devuelve 1 fila (`104 | Max`), coincidiendo con el `INNER JOIN` entre `mascota` y `dueno`.
-- **Evidencia TRC:** ![TRC 2](evidencias/trc-02-dueno-exists.png)**
+### Consulta 1 · ∃
 
-### 3. Mascotas con al menos un tratamiento (`EXISTS`)
-- **Pregunta:** ¿Qué mascotas tienen al menos un tratamiento aplicado?
-- **Cálculo de tuplas:**
-  $$\{ m.\text{codigo\_mascota}, m.\text{nombre} \mid \text{mascota}(m) \land \exists t \, (\text{tratamiento}(t) \land t.\text{codigo\_mascota} = m.\text{codigo\_mascota}) \}$$
-- **SQL equivalente:**
-  ```sql
-  SELECT m.codigo_mascota, m.nombre
-  FROM mascota m
-  WHERE EXISTS (
-    SELECT 1 FROM tratamiento t WHERE t.codigo_mascota = m.codigo_mascota
-  );
-  ```
-- **Comprobación:** Devuelve 1 fila (`101 | Michi`), verificada en la consulta 23.
-- **Evidencia TRC:** ![TRC 3](evidencias/trc-03-tratamiento-exists.png)**
+**Pregunta:** ¿Qué dueños tienen al menos un gato?
 
-### 4. Mascotas sin tratamientos registrados (`NOT EXISTS`)
-- **Pregunta:** ¿Qué mascotas no han recibido ningún tratamiento?
-- **Cálculo de tuplas:**
-  $$\{ m.\text{codigo\_mascota}, m.\text{nombre} \mid \text{mascota}(m) \land \neg \exists t \, (\text{tratamiento}(t) \land t.\text{codigo\_mascota} = m.\text{codigo\_mascota}) \}$$
-- **SQL equivalente:**
-  ```sql
-  SELECT m.codigo_mascota, m.nombre
-  FROM mascota m
+**Expresión para RelaX (TRC):**
+```text
+{ d.codigo_dueno, d.nombre, d.apellidos | dueno(d) and exists m (mascota(m) and m.codigo_dueno = d.codigo_dueno and m.especie = 'Gato') }
+```
+
+**Captura de RelaX:** `evidencias/calculo-1.png`
+
+**SQL equivalente:**
+```sql
+SELECT d.codigo_dueno, d.nombre, d.apellidos
+FROM dueno d
+WHERE EXISTS (SELECT 1 FROM mascota m
+              WHERE m.codigo_dueno = d.codigo_dueno AND m.especie = 'Gato');
+```
+
+**Comprobación:** en el gestor devuelve 129 filas. Se contrastó con una reunión con DISTINCT: la diferencia en ambos sentidos (`EXCEPT`) es de 0 filas, así que devuelven exactamente las mismas.
+
+### Consulta 2 · ¬∃
+
+**Pregunta:** ¿Qué mascotas no han tenido ninguna cita?
+
+**Expresión para RelaX (TRC):**
+```text
+{ m.codigo_mascota, m.nombre | mascota(m) and not exists c (cita(c) and c.codigo_mascota = m.codigo_mascota) }
+```
+
+**Captura de RelaX:** `evidencias/calculo-2.png`
+
+**SQL equivalente:**
+```sql
+SELECT m.codigo_mascota, m.nombre
+FROM mascota m
+WHERE NOT EXISTS (SELECT 1 FROM cita c
+                  WHERE c.codigo_mascota = m.codigo_mascota);
+```
+
+**Comprobación:** en el gestor devuelve 59 filas. Se contrastó con una reunión externa con IS NULL: la diferencia en ambos sentidos (`EXCEPT`) es de 0 filas, así que devuelven exactamente las mismas.
+
+### Consulta 3 · ∀ (como ¬∃¬)
+
+**Pregunta:** ¿Qué dueños tienen mascotas y todas son perros?
+
+**Expresión para RelaX (TRC):**
+```text
+{ d.codigo_dueno, d.nombre, d.apellidos | dueno(d) and exists m (mascota(m) and m.codigo_dueno = d.codigo_dueno) and not exists m2 (mascota(m2) and m2.codigo_dueno = d.codigo_dueno and m2.especie != 'Perro') }
+```
+
+**Captura de RelaX:** `evidencias/calculo-3.png`
+
+**SQL equivalente:**
+```sql
+SELECT d.codigo_dueno, d.nombre, d.apellidos
+FROM dueno d
+WHERE EXISTS (SELECT 1 FROM mascota m WHERE m.codigo_dueno = d.codigo_dueno)
+  AND NOT EXISTS (SELECT 1 FROM mascota m2
+                  WHERE m2.codigo_dueno = d.codigo_dueno
+                    AND m2.especie <> 'Perro');
+```
+
+**Comprobación:** en el gestor devuelve 46 filas. Se contrastó con GROUP BY con HAVING (total de mascotas = total de perros): la diferencia en ambos sentidos (`EXCEPT`) es de 0 filas, así que devuelven exactamente las mismas.
+
+### Consulta 4 · ∃ con llave de dos columnas
+
+**Pregunta:** ¿Qué citas tienen al menos un tratamiento registrado?
+
+**Expresión para RelaX (TRC):**
+```text
+{ c.codigo_mascota, c.codigo_cita, c.fecha | cita(c) and exists t (tratamiento(t) and t.codigo_mascota = c.codigo_mascota and t.codigo_cita = c.codigo_cita) }
+```
+
+**Captura de RelaX:** `evidencias/calculo-4.png`
+
+**SQL equivalente:**
+```sql
+SELECT c.codigo_mascota, c.codigo_cita, c.fecha
+FROM cita c
+WHERE EXISTS (SELECT 1 FROM tratamiento t
+              WHERE t.codigo_mascota = c.codigo_mascota
+                AND t.codigo_cita    = c.codigo_cita);
+```
+
+**Comprobación:** en el gestor devuelve 300 filas. Se contrastó con IN con pares de columnas: la diferencia en ambos sentidos (`EXCEPT`) es de 0 filas, así que devuelven exactamente las mismas.
+
+### Consulta 5 · ∃ anidados
+
+**Pregunta:** ¿Qué veterinarios dermatólogos han atendido a algún perro?
+
+**Expresión para RelaX (TRC):**
+```text
+{ v.codigo_veterinario, v.nombre, v.apellidos | veterinario(v) and v.es_dermatologo = true and exists c (cita(c) and c.codigo_veterinario = v.codigo_veterinario and exists m (mascota(m) and m.codigo_mascota = c.codigo_mascota and m.especie = 'Perro')) }
+```
+
+**Captura de RelaX:** `evidencias/calculo-5.png`
+
+**SQL equivalente:**
+```sql
+SELECT v.codigo_veterinario, v.nombre, v.apellidos
+FROM veterinario v
+WHERE v.es_dermatologo = true
+  AND EXISTS (SELECT 1 FROM cita c
+              WHERE c.codigo_veterinario = v.codigo_veterinario
+                AND EXISTS (SELECT 1 FROM mascota m
+                            WHERE m.codigo_mascota = c.codigo_mascota
+                              AND m.especie = 'Perro'));
+```
+
+**Comprobación:** en el gestor devuelve 7 filas. Se contrastó con dos reuniones con DISTINCT: la diferencia en ambos sentidos (`EXCEPT`) es de 0 filas, así que devuelven exactamente las mismas.
+
+### Cómo se tradujo
+| Cálculo de tuplas | SQL |
+|---|---|
+| `∃ m (mascota(m) ∧ …)` | `EXISTS (SELECT 1 FROM mascota m WHERE …)` |
+| `¬∃ c (cita(c) ∧ …)` | `NOT EXISTS (SELECT 1 FROM cita c WHERE …)` |
+| `∀ m (P → Q)` | `¬∃ m (P ∧ ¬Q)`, es decir `NOT EXISTS (… P AND NOT Q)` |
+
+La consulta 3 es la del «todos»: «todas sus mascotas son perros» se escribe como «no existe una mascota suya que no sea perro». Se añadió además `exists m (…)` para excluir a los 27 dueños sin mascotas, para quienes «todas» se cumpliría vacíamente.
+
+## Ejercicio 1.2 · Cálculo de dominios
+
+Se reescribe la consulta 1 (dueños con al menos un gato). Aquí cada variable representa **un valor** de una columna, no una fila, así que hay que nombrar todas las columnas de cada relación en su orden.
+
+```text
+{ ⟨cd, n, ap⟩ |
+    ∃ co, te, di ( dueno(cd, n, ap, co, te, di)
+      ∧ ∃ cm, nm, es, ra, ed, se, no, cp, pe ( mascota(cm, nm, es, ra, ed, se, no, cp, pe, cd)
+          ∧ es = 'Gato' ) ) }
+```
+
+Orden de `dueno`: codigo_dueno, nombre, apellidos, correo, telefono, direccion. Orden de `mascota`: codigo_mascota, nombre, especie, raza, edad, sexo, notas, color_pelaje, peso_ideal, codigo_dueno.
+
+| | Tuplas | Dominios |
+|---|---|---|
+| Variables | 2 (`d`, `m`) | 18 (3 libres y 15 ligadas) |
+| Cómo se unen las relaciones | con la igualdad `m.codigo_dueno = d.codigo_dueno` | repitiendo la variable `cd` en las dos relaciones |
+| Qué se dice de la especie | `m.especie = 'Gato'` | `es = 'Gato'` |
+
+**Cuál resulta más clara:** la de tuplas. Tiene 2 variables en lugar de 18 y cada condición se lee con el nombre de la columna. En dominios hay que contar posiciones (la décima variable de `mascota` es el dueño) y declarar muchas variables que no se usan (`co`, `te`, `di`, `ra`, …). Su ventaja es que la unión se ve sin escribir ninguna igualdad: basta repetir `cd`, y por eso se parece a un join natural.
+
+## Ejercicio 1.3 · Una pregunta en tres lenguajes
+
+**Pregunta** (la división de las Prácticas 6–8): ¿Qué veterinarios han atendido a **todas** las especies de mascota que hay en la clínica?
+
+**Álgebra relacional** (RelaX):
+```text
+especies = pi especie (mascota)
+atendidas = pi codigo_veterinario, especie ((pi codigo_mascota, codigo_veterinario (cita)) natural join (pi codigo_mascota, especie (mascota)))
+atendidas / especies
+```
+Se proyecta antes de reunir para que `cita` y `mascota` compartan solo `codigo_mascota`; con `cita natural join mascota` también se compararía `notas`, que existe en ambas tablas.
+
+**Cálculo de tuplas** (RelaX):
+```text
+{ v.codigo_veterinario, v.nombre, v.apellidos | veterinario(v) and not exists e (mascota(e) and not exists c (cita(c) and c.codigo_veterinario = v.codigo_veterinario and exists m (mascota(m) and m.codigo_mascota = c.codigo_mascota and m.especie = e.especie))) }
+```
+Se lee: «veterinario tal que no existe una mascota `e` cuya especie no haya atendido». Recorrer las mascotas equivale a recorrer las especies.
+
+**SQL:**
+```sql
+SELECT v.codigo_veterinario
+FROM veterinario v
+WHERE NOT EXISTS (
+  SELECT 1 FROM mascota e
   WHERE NOT EXISTS (
-    SELECT 1 FROM tratamiento t WHERE t.codigo_mascota = m.codigo_mascota
-  );
-  ```
-- **Comprobación:** Devuelve 2 filas (`103 | Luna` y `104 | Max`), coincidiendo con la consulta 15.
-- **Evidencia TRC:** ![TRC 4](evidencias/trc-04-sin-tratamiento-not-exists.png)**
+    SELECT 1 FROM cita c JOIN mascota m ON m.codigo_mascota = c.codigo_mascota
+    WHERE c.codigo_veterinario = v.codigo_veterinario AND m.especie = e.especie));
+```
 
-### 5. Mascotas atendidas por todos los veterinarios con citas (`NOT EXISTS` doble)
-- **Pregunta:** ¿Qué mascotas han tenido citas con todos los veterinarios registrados en `cita`?
-- **Cálculo de tuplas:**
-  $$\{ m.\text{codigo\_mascota}, m.\text{nombre} \mid \text{mascota}(m) \land \neg \exists c_1 \, (\text{cita}(c_1) \land \neg \exists c_2 \, (\text{cita}(c_2) \land c_2.\text{codigo\_mascota} = m.\text{codigo\_mascota} \land c_2.\text{codigo\_veterinario} = c_1.\text{codigo\_veterinario})) \}$$
-- **SQL equivalente:**
-  ```sql
-  SELECT m.codigo_mascota, m.nombre
-  FROM mascota m
-  WHERE NOT EXISTS (
-    SELECT 1 FROM cita c1
-    WHERE NOT EXISTS (
-      SELECT 1 FROM cita c2
-      WHERE c2.codigo_mascota = m.codigo_mascota
-        AND c2.codigo_veterinario = c1.codigo_veterinario
-    )
-  );
-  ```
-- **Comprobación:** Devuelve 0 filas, ya que ningún animal cubre la totalidad de veterinarios distintos en `cita` (consulta 24).
-- **Evidencia TRC:** ![TRC 5](evidencias/trc-05-todos-veterinarios.png)**
+**Comprobación:** además de esta versión, se ejecutaron la división clásica con EXCEPT (π(R) − π((π(R) × S) − R)) y una con `GROUP BY … HAVING COUNT(DISTINCT especie) = (total de especies)`. Las tres devolvieron el mismo veterinario: **22 (Andrés Ibarra Luna)**, el único que ha atendido a las 3 especies (perro, gato y conejo). En el grupo de muestra de RelaX, que solo tiene perros y gatos, el resultado esperado es distinto (veterinarios 4 y 15).
 
----
+**Qué lenguaje dice cómo y cuáles dicen qué**
 
-## Ejercicio 1.2: Cálculo de Dominios (DRC)
-- **Consulta 1 en cálculo de dominios:**
-  $$\{ \langle c, n \rangle \mid \exists e, r, s, ed, p, a, cd \, (\text{mascota}(c, n, e, r, s, ed, p, a, cd) \land e = \text{'Gato'}) \}$$
-- **Comparación con cálculo de tuplas:** En cálculo de tuplas solo se declara una variable de tupla ($m$) ligada a `mascota` y se accede por nombre de atributo ($m.\text{especie}$), mientras que en cálculo de dominios se deben listar variables posicionales para cada columna de la relación ($c, n, e, \dots$), haciendo más legible y menos propenso a errores de posición al cálculo de tuplas.
+| Lenguaje | ¿Cómo o qué? | En este caso |
+|---|---|---|
+| Álgebra | **Cómo**: una receta de operadores en orden | primero proyectar, luego reunir y al final dividir |
+| Cálculo de tuplas | **Qué**: describe cómo debe ser cada fila del resultado | «no existe una especie que él no haya atendido» |
+| SQL | **Qué** en su mayor parte; mezcla ambos | `NOT EXISTS` doble es el cálculo; `JOIN`, `GROUP BY` y `EXCEPT` son pasos |
 
----
-
-## Ejercicio 1.3: Una pregunta en tres lenguajes (División)
-- **Pregunta:** Obtener el código de las mascotas que tienen citas con todos los veterinarios presentes en `cita`.
-- **Álgebra Relacional (procedimental — indica *cómo* calcularlo mediante proyección, producto cartesiano y diferencia):**
-  $$\pi_{\text{codigo\_mascota, codigo\_veterinario}}(\text{cita}) \div \pi_{\text{codigo\_veterinario}}(\text{cita})$$
-- **Cálculo Relacional de Tuplas (declarativo — indica *qué* condición cumplen las tuplas):**
-  $$\{ m.\text{codigo\_mascota} \mid \text{mascota}(m) \land \neg \exists c_1 \, (\text{cita}(c_1) \land \neg \exists c_2 \, (\text{cita}(c_2) \land c_2.\text{codigo\_mascota} = m.\text{codigo\_mascota} \land c_2.\text{codigo\_veterinario} = c_1.\text{codigo\_veterinario})) \}$$
-- **SQL (declarativo con doble `NOT EXISTS`):**
-  ```sql
-  SELECT m.codigo_mascota
-  FROM mascota m
-  WHERE NOT EXISTS (
-    SELECT 1 FROM cita c1
-    WHERE NOT EXISTS (
-      SELECT 1 FROM cita c2
-      WHERE c2.codigo_mascota = m.codigo_mascota
-        AND c2.codigo_veterinario = c1.codigo_veterinario
-    )
-  );
-  ```
-- **Comprobación:** Las tres expresiones evalúan el mismo cociente relacional y producen el mismo conjunto resultado (`0 filas` con los datos actuales).
+El álgebra obliga a decidir el orden de las operaciones; el cálculo y `NOT EXISTS` solo declaran la condición y el gestor elige cómo ejecutarla. La división está en el álgebra como operador, pero SQL no la tiene, así que se expresa con el doble `NOT EXISTS` del cálculo.
