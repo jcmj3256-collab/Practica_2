@@ -1,0 +1,1 @@
+SELECT m.codigo_mascota, m.nombre, res.total_citas FROM mascota m INNER JOIN (SELECT codigo_mascota, COUNT(*) AS total_citas FROM cita GROUP BY codigo_mascota) res ON m.codigo_mascota = res.codigo_mascota ORDER BY res.total_citas DESC, m.codigo_mascota ASC;

@@ -1,0 +1,1 @@
+SELECT codigo_mascota, 'Cita' AS tipo_actividad, fecha AS fecha_actividad FROM cita UNION SELECT codigo_mascota, 'Tratamiento' AS tipo_actividad, fecha_tratamiento AS fecha_actividad FROM tratamiento ORDER BY codigo_mascota ASC, fecha_actividad ASC;

@@ -1,0 +1,1 @@
+SELECT codigo_mascota, codigo_tratamiento, fecha_tratamiento, COUNT(*) OVER (PARTITION BY codigo_mascota ORDER BY fecha_tratamiento ASC, codigo_tratamiento ASC) AS tratamientos_acumulados FROM tratamiento ORDER BY codigo_mascota ASC, fecha_tratamiento ASC;

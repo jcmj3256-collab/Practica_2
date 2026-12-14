@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: clinica_vet
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres   # test credential only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: clinica_vet
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild schema, load test data, triggers and procedures
+        run: sh practica9-12/pruebas/construir-bd.sh
+      - name: Run every query and check a known result
+        run: sh practica9-12/pruebas/verificar.sh

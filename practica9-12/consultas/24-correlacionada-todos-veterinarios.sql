@@ -1,0 +1,1 @@
+SELECT m.codigo_mascota, m.nombre FROM mascota m WHERE NOT EXISTS (SELECT 1 FROM cita c1 WHERE NOT EXISTS (SELECT 1 FROM cita c2 WHERE c2.codigo_mascota = m.codigo_mascota AND c2.codigo_veterinario = c1.codigo_veterinario));

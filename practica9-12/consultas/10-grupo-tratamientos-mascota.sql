@@ -1,0 +1,1 @@
+SELECT codigo_mascota, COUNT(*) AS total_tratamientos, MAX(fecha_tratamiento) AS ultimo_tratamiento FROM tratamiento WHERE fecha_tratamiento >= '2026-01-01' GROUP BY codigo_mascota HAVING COUNT(*) >= 1;
